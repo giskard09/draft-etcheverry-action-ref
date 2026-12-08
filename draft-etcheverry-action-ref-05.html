@@ -2218,7 +2218,7 @@ authorization_ref = SHA-256(JCS({
           cross-system correlation without operator trust. The implication is that
           action_ref alone does not prevent replay.<a href="#section-9.1-1" class="pilcrow">¶</a></p>
 <p id="section-9.1-2">
-          Replay protection requires the receipt to carry:<a href="#section-9.1-2" class="pilcrow">¶</a></p>
+          Replay detection uses two fields of the receipt:<a href="#section-9.1-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-9.1-3.1">authorization_ref (Section 5.2): binds the identifier to a specific
               authorization decision. A replayed action_ref with a different
@@ -2230,9 +2230,12 @@ authorization_ref = SHA-256(JCS({
 </li>
         </ul>
 <p id="section-9.1-4">
-          A verifier that checks action_ref alone (without authorization_ref and
-          signature) cannot detect replay. This specification requires both fields
-          for complete replay resistance.<a href="#section-9.1-4" class="pilcrow">¶</a></p>
+          A verifier that checks action_ref alone cannot detect replay.
+          authorization_ref and signing-trust-ref-v1 narrow a replay to the
+          same authorization decision and the same signer; they do not cover
+          the other fields of the receipt envelope. Protecting those fields
+          requires a signature or hash over the envelope, which this document
+          does not define.<a href="#section-9.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="scope-injection">
@@ -2904,7 +2907,12 @@ b9f8494a4a5943687d105769556be2963271e37f2216d2afd279e5b260261327
           <a href="#replay" class="auto internal xref">Section 9.1</a>: corrected the description of
             signing-trust-ref-v1. It commits to action_ref and the signer; -04
             described it as a signature over the full receipt envelope, which
-            it is not.<a href="#appendix-D-2.3" class="pilcrow">¶</a>
+            it is not. The closing paragraph no longer says that the two fields
+            give complete replay resistance: they narrow a replay to the same
+            authorization decision and the same signer, and the other envelope
+            fields need a signature or hash over the envelope, which this
+            document does not define. The list is introduced as the fields
+            used for replay detection rather than as replay protection.<a href="#appendix-D-2.3" class="pilcrow">¶</a>
 </li>
         <li class="normal" id="appendix-D-2.4">New <a href="#post-quantum" class="auto internal xref">Section 9.6</a>, stating what this document
             depends on (SHA-256 second-preimage and collision resistance) and

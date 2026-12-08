@@ -99,9 +99,9 @@ Table of Contents
      9.4.  Operator-Independence Guarantee . . . . . . . . . . . . .  14
      9.5.  Algorithm Fields Are Not Committed  . . . . . . . . . . .  15
      9.6.  Post-Quantum Considerations . . . . . . . . . . . . . . .  16
-   10. Interoperability Considerations . . . . . . . . . . . . . . .  16
+   10. Interoperability Considerations . . . . . . . . . . . . . . .  17
      10.1.  On-chain Anchoring (Informative) . . . . . . . . . . . .  17
-     10.2.  Composed Attestation Across Independent Producers  . . .  17
+     10.2.  Composed Attestation Across Independent Producers  . . .  18
    11. Implementation Status . . . . . . . . . . . . . . . . . . . .  19
    12. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  21
    13. References  . . . . . . . . . . . . . . . . . . . . . . . . .  21
@@ -739,7 +739,7 @@ Internet-Draft              Action Reference               December 2026
    enables cross-system correlation without operator trust.  The
    implication is that action_ref alone does not prevent replay.
 
-   Replay protection requires the receipt to carry:
+   Replay detection uses two fields of the receipt:
 
    *  authorization_ref (Section 5.2): binds the identifier to a
       specific authorization decision.  A replayed action_ref with a
@@ -749,9 +749,12 @@ Internet-Draft              Action Reference               December 2026
       It commits to action_ref and the signer, not to the other fields
       of the receipt envelope (see Section 9.5).
 
-   A verifier that checks action_ref alone (without authorization_ref
-   and signature) cannot detect replay.  This specification requires
-   both fields for complete replay resistance.
+   A verifier that checks action_ref alone cannot detect replay.
+   authorization_ref and signing-trust-ref-v1 narrow a replay to the
+   same authorization decision and the same signer; they do not cover
+   the other fields of the receipt envelope.  Protecting those fields
+   requires a signature or hash over the envelope, which this document
+   does not define.
 
 9.2.  Scope Injection
 
@@ -776,15 +779,14 @@ Internet-Draft              Action Reference               December 2026
 
    1.  The four preimage fields are disclosed to verifiers.
 
-   2.  The hash function and serialization are public and deterministic.
-
-
 
 
 Etcheverry & Ives         Expires 11 June 2027                 [Page 14]
 
 Internet-Draft              Action Reference               December 2026
 
+
+   2.  The hash function and serialization are public and deterministic.
 
    3.  No field in the preimage is derived from an operator-controlled
        system without disclosure.
@@ -829,11 +831,9 @@ Internet-Draft              Action Reference               December 2026
    the receipt as verified.  It also MUST NOT recompute with the
    declared values instead.
 
-   A different hash function or serialization is a new derivation with
-   its own marker in the hash string, never a new value of hash_algo
-   alone.  Revision -04 described hash_algo as the means of switching
-   hash functions; that is withdrawn, because an uncommitted algorithm
-   field lets a third party pick a weaker check.
+
+
+
 
 
 
@@ -841,6 +841,12 @@ Etcheverry & Ives         Expires 11 June 2027                 [Page 15]
 
 Internet-Draft              Action Reference               December 2026
 
+
+   A different hash function or serialization is a new derivation with
+   its own marker in the hash string, never a new value of hash_algo
+   alone.  Revision -04 described hash_algo as the means of switching
+   hash functions; that is withdrawn, because an uncommitted algorithm
+   field lets a third party pick a weaker check.
 
 9.6.  Post-Quantum Considerations
 
@@ -881,6 +887,17 @@ Internet-Draft              Action Reference               December 2026
       computable in advance, it proves commitment by that time, not that
       the action happened.
 
+
+
+
+
+
+
+Etcheverry & Ives         Expires 11 June 2027                 [Page 16]
+
+Internet-Draft              Action Reference               December 2026
+
+
 10.  Interoperability Considerations
 
    action_ref is compatible with SCITT transparency logs [RFC9943] as an
@@ -890,14 +907,6 @@ Internet-Draft              Action Reference               December 2026
    content-addressed identifier defined in this specification.  The on-
    chain anchor described in Section 10.1 serves the same purpose: both
    bind a content-addressed identifier to evidence of existence held by
-
-
-
-Etcheverry & Ives         Expires 11 June 2027                 [Page 16]
-
-Internet-Draft              Action Reference               December 2026
-
-
    a system the operator does not control.  The on-chain variant does
    not require a Transparency Service deployment.  Hardware-backed
    endorsement is a property of particular Transparency Service
@@ -932,6 +941,19 @@ Internet-Draft              Action Reference               December 2026
    an operator of the mechanism, and it is not evidence that the
    submitter is independent of the emitter.
 
+
+
+
+
+
+
+
+
+Etcheverry & Ives         Expires 11 June 2027                 [Page 17]
+
+Internet-Draft              Action Reference               December 2026
+
+
 10.2.  Composed Attestation Across Independent Producers
 
    A worked example (<https://github.com/giskard09/composed-attestation-
@@ -946,14 +968,6 @@ Internet-Draft              Action Reference               December 2026
       read-only call to verify(bytes32 inputHash, bytes32 outputHash,
       bytes calldata_, bytes context) returns (bool) (selector
       0xfc2b4271) against input hash
-
-
-
-Etcheverry & Ives         Expires 11 June 2027                 [Page 17]
-
-Internet-Draft              Action Reference               December 2026
-
-
       cfacbfe211cf3be67a1d64a6499a2af0ae475e2c0965c2a42f969d243df2b6cd —
       no transaction of its own; verification is a live contract read,
       not an anchored write.  A complete, reproducible eth_call against
@@ -988,20 +1002,6 @@ Internet-Draft              Action Reference               December 2026
    calldata_ = the raw Multicall3 aggregate3([]) call whose keccak-256
    equals inputHash, and context = the 224-byte 7-field PolicyAction
    preimage (chainId, domainId, agentId, target, value, callDataHash,
-   actionNonce) whose keccak-256 equals outputHash.  The full ABI-
-   encoded calldata for this call, as a single concatenated data field
-   (516 bytes / 1032 hex characters total: a 4-byte selector followed by
-   16 32-byte words), shown here split into fixed-width words for
-   readability:
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1009,6 +1009,12 @@ Etcheverry & Ives         Expires 11 June 2027                 [Page 18]
 
 Internet-Draft              Action Reference               December 2026
 
+
+   actionNonce) whose keccak-256 equals outputHash.  The full ABI-
+   encoded calldata for this call, as a single concatenated data field
+   (516 bytes / 1032 hex characters total: a 4-byte selector followed by
+   16 32-byte words), shown here split into fixed-width words for
+   readability:
 
    0xfc2b4271
    cfacbfe211cf3be67a1d64a6499a2af0ae475e2c0965c2a42f969d243df2b6cd
@@ -1052,12 +1058,6 @@ Internet-Draft              Action Reference               December 2026
    [Note to the RFC Editor: please remove this section before
    publication, together with the reference to RFC 7942.]
 
-   This section records the status of known implementations of this
-   specification at the time of posting, following [RFC7942].  Listing
-   an implementation is not an endorsement of it, and the information
-   was provided by, or taken from public records of, the implementers.
-   Unless stated otherwise, each implementation covers the action-ref-
-   v1-jcs-sha256 derivation (Section 3).
 
 
 
@@ -1065,6 +1065,13 @@ Etcheverry & Ives         Expires 11 June 2027                 [Page 19]
 
 Internet-Draft              Action Reference               December 2026
 
+
+   This section records the status of known implementations of this
+   specification at the time of posting, following [RFC7942].  Listing
+   an implementation is not an endorsement of it, and the information
+   was provided by, or taken from public records of, the implementers.
+   Unless stated otherwise, each implementation covers the action-ref-
+   v1-jcs-sha256 derivation (Section 3).
 
    *  *argentum-core reference (Rama).* verify.py and verify.mjs in
       every conformance directory; stable tags action-ref-v1.0 and
@@ -1107,13 +1114,6 @@ Internet-Draft              Action Reference               December 2026
       (all verdicts and reject reasons) and the 6 v2 vectors (all
       verdicts) in the action-ref-conformance manifests, run on
       2026-10-23.  Separately, an offline verifier for AnchorRegistry
-      anchors (profile axes:anchor_registry_bytes32@1) that verifies the
-      argentum-core anchor in Base mainnet block 48936665.  Apache-2.0.
-      <https://github.com/magentixai/axes>.  This entry was contributed
-      by Magentix AI, a committer of the Composable Evidence Criteria
-      lab.
-
-
 
 
 
@@ -1121,6 +1121,12 @@ Etcheverry & Ives         Expires 11 June 2027                 [Page 20]
 
 Internet-Draft              Action Reference               December 2026
 
+
+      anchors (profile axes:anchor_registry_bytes32@1) that verifies the
+      argentum-core anchor in Base mainnet block 48936665.  Apache-2.0.
+      <https://github.com/magentixai/axes>.  This entry was contributed
+      by Magentix AI, a committer of the Composable Evidence Criteria
+      lab.
 
 12.  IANA Considerations
 
@@ -1164,12 +1170,6 @@ Internet-Draft              Action Reference               December 2026
               analysis conformance set for action_ref", June 2026,
               <https://github.com/agentgraph-co/agentgraph>.
 
-   [RFC9943]  Birkholz, H., Delignat-Lavaud, A., Fournet, C., Deshpande,
-              Y., and S. Lasker, "An Architecture for Trustworthy and
-              Transparent Digital Supply Chains", RFC 9943,
-              DOI 10.17487/RFC9943, June 2026,
-              <https://www.rfc-editor.org/info/rfc9943>.
-
 
 
 
@@ -1177,6 +1177,12 @@ Etcheverry & Ives         Expires 11 June 2027                 [Page 21]
 
 Internet-Draft              Action Reference               December 2026
 
+
+   [RFC9943]  Birkholz, H., Delignat-Lavaud, A., Fournet, C., Deshpande,
+              Y., and S. Lasker, "An Architecture for Trustworthy and
+              Transparent Digital Supply Chains", RFC 9943,
+              DOI 10.17487/RFC9943, June 2026,
+              <https://www.rfc-editor.org/info/rfc9943>.
 
    [RFC9942]  Steele, O., Birkholz, H., Delignat-Lavaud, A., and C.
               Fournet, "CBOR Object Signing and Encryption (COSE)
@@ -1219,12 +1225,6 @@ A.1.  Positive Conformance Vector
    fdd7f810499f06be24355ca8e2bfb8c4b965cc80c838f41fa074683443d89f5a
 
 A.2.  Negative Conformance Vector — Epoch-Integer Timestamp
-
-
-
-
-
-
 
 
 
@@ -1359,7 +1359,13 @@ Internet-Draft              Action Reference               December 2026
 
    *  Section 9.1: corrected the description of signing-trust-ref-v1.
       It commits to action_ref and the signer; -04 described it as a
-      signature over the full receipt envelope, which it is not.
+      signature over the full receipt envelope, which it is not.  The
+      closing paragraph no longer says that the two fields give complete
+      replay resistance: they narrow a replay to the same authorization
+      decision and the same signer, and the other envelope fields need a
+      signature or hash over the envelope, which this document does not
+      define.  The list is introduced as the fields used for replay
+      detection rather than as replay protection.
 
    *  New Section 9.6, stating what this document depends on (SHA-256
       second-preimage and collision resistance) and what it does not
@@ -1378,12 +1384,6 @@ Authors' Addresses
 
    Kenne Ives
    Email: kennethives@gmail.com
-
-
-
-
-
-
 
 
 

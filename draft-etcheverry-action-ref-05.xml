@@ -727,7 +727,7 @@ authorization_ref = SHA-256(JCS({
           action_ref alone does not prevent replay.
         </t>
         <t>
-          Replay protection requires the receipt to carry:
+          Replay detection uses two fields of the receipt:
         </t>
         <ul spacing="normal">
           <li>authorization_ref (Section 5.2): binds the identifier to a specific
@@ -738,9 +738,12 @@ authorization_ref = SHA-256(JCS({
               of the receipt envelope (see <xref target="algorithm-fields"/>).</li>
         </ul>
         <t>
-          A verifier that checks action_ref alone (without authorization_ref and
-          signature) cannot detect replay. This specification requires both fields
-          for complete replay resistance.
+          A verifier that checks action_ref alone cannot detect replay.
+          authorization_ref and signing-trust-ref-v1 narrow a replay to the
+          same authorization decision and the same signer; they do not cover
+          the other fields of the receipt envelope. Protecting those fields
+          requires a signature or hash over the envelope, which this document
+          does not define.
         </t>
       </section>
 
@@ -1448,7 +1451,12 @@ b9f8494a4a5943687d105769556be2963271e37f2216d2afd279e5b260261327
         <li><xref target="replay"/>: corrected the description of
             signing-trust-ref-v1. It commits to action_ref and the signer; -04
             described it as a signature over the full receipt envelope, which
-            it is not.</li>
+            it is not. The closing paragraph no longer says that the two fields
+            give complete replay resistance: they narrow a replay to the same
+            authorization decision and the same signer, and the other envelope
+            fields need a signature or hash over the envelope, which this
+            document does not define. The list is introduced as the fields
+            used for replay detection rather than as replay protection.</li>
         <li>New <xref target="post-quantum"/>, stating what this document
             depends on (SHA-256 second-preimage and collision resistance) and
             what it does not cover. It adds no requirement.</li>

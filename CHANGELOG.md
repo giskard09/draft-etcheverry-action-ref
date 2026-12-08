@@ -25,7 +25,9 @@ Moved here from the unsubmitted -05 of 2026-10-23 (commits 902a2a0, 122a9e8, 74d
 - Canonical Receipt Envelope, Required Fields: the `hash_algo` description no longer says that a switch of hash
   function is handled by that field.
 - Replay Attack Surface: corrected the description of signing-trust-ref-v1, which commits to action_ref and the
-  signer, not to the full receipt envelope.
+  signer, not to the full receipt envelope. The closing paragraph no longer claims complete replay
+  resistance: the two fields narrow a replay to the same authorization decision and signer; the other envelope fields
+  need a signature or hash over the envelope, which this document does not define.
 - New Security Considerations subsection, Post-Quantum Considerations (from the same source). It adds no
   requirement.
 - New Appendix C, Changes since -04. No change to the derivation, the preimage fields, the test vectors or
