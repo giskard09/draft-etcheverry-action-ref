@@ -915,8 +915,8 @@ Internet-Draft              Action Reference               December 2026
       the action happened.  This applies to the on-chain anchor of
       Section 10.1.  A SCITT receipt substituted under Section 10 is a
       signed inclusion proof [RFC9942]; its evidence depends on the
-      Transparency Service's signature and falls under the previous
-      bullet.
+      Transparency Service's signature and falls under "What this
+      document does not cover" above.
 
 10.  Interoperability Considerations
 

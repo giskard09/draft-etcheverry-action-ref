@@ -31,7 +31,7 @@ Moved here from the unsubmitted -05 of 2026-10-23 (commits 902a2a0, 122a9e8, 74d
   need a signature or hash over the envelope, which this document does not define.
 - New Security Considerations subsection, Post-Quantum Considerations (from the same source). It adds no
   requirement. The bullet on anchored values applies to the on-chain anchor of Section 10.1; a SCITT receipt
-  substituted under Section 10 is a signed inclusion proof and falls under the previous bullet.
+  substituted under Section 10 is a signed inclusion proof and falls under "What this document does not cover".
 - New Appendix C, Changes since -04. No change to the derivation, the preimage fields, the test vectors or
   Implementation Status. No test vector exercises Section 9.5 in this revision.
 

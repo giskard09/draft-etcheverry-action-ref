@@ -886,8 +886,8 @@ authorization_ref = SHA-256(JCS({
             anchor of <xref target="on-chain-anchor"/>. A SCITT receipt
             substituted under <xref target="interoperability"/> is a signed
             inclusion proof <xref target="RFC9942"/>; its evidence depends on
-            the Transparency Service's signature and falls under the previous
-            bullet.
+            the Transparency Service's signature and falls under "What this
+            document does not cover" above.
           </li>
         </ul>
       </section>
