@@ -5,7 +5,7 @@
 Independent Submission                                     P. Etcheverry
 Internet-Draft                                                      Rama
 Intended status: Informational                                   K. Ives
-Expires: 26 April 2027                                   23 October 2026
+Expires: 11 June 2027                                    8 December 2026
 
 
      Action Reference: A Deterministic Identifier for Agent Actions
@@ -47,15 +47,15 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 26 April 2027.
+   This Internet-Draft will expire on 11 June 2027.
 
 
 
 
 
-Etcheverry & Ives         Expires 26 April 2027                 [Page 1]
+Etcheverry & Ives         Expires 11 June 2027                  [Page 1]
 
-Internet-Draft              Action Reference                October 2026
+Internet-Draft              Action Reference               December 2026
 
 
 Copyright Notice
@@ -73,7 +73,7 @@ Table of Contents
 
    1.  Introduction  . . . . . . . . . . . . . . . . . . . . . . . .   3
    2.  Terminology . . . . . . . . . . . . . . . . . . . . . . . . .   4
-   3.  Action Reference Derivation . . . . . . . . . . . . . . . . .   4
+   3.  Action Reference Derivation . . . . . . . . . . . . . . . . .   5
      3.1.  Preimage Fields . . . . . . . . . . . . . . . . . . . . .   5
      3.2.  Serialization . . . . . . . . . . . . . . . . . . . . . .   5
      3.3.  Hash Function . . . . . . . . . . . . . . . . . . . . . .   6
@@ -97,30 +97,33 @@ Table of Contents
      9.2.  Scope Injection . . . . . . . . . . . . . . . . . . . . .  14
      9.3.  Timestamp Manipulation  . . . . . . . . . . . . . . . . .  14
      9.4.  Operator-Independence Guarantee . . . . . . . . . . . . .  14
-   10. Interoperability Considerations . . . . . . . . . . . . . . .  15
-     10.1.  On-chain Anchoring (Informative) . . . . . . . . . . . .  16
-     10.2.  Composed Attestation Across Independent Producers  . . .  16
-   11. Implementation Status . . . . . . . . . . . . . . . . . . . .  18
-   12. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  20
-   13. References  . . . . . . . . . . . . . . . . . . . . . . . . .  20
-     13.1.  Normative References . . . . . . . . . . . . . . . . . .  20
-     13.2.  Informative References . . . . . . . . . . . . . . . . .  20
-   Appendix A.  Test Vectors . . . . . . . . . . . . . . . . . . . .  22
+     9.5.  Algorithm Fields Are Not Committed  . . . . . . . . . . .  15
+     9.6.  Post-Quantum Considerations . . . . . . . . . . . . . . .  16
+   10. Interoperability Considerations . . . . . . . . . . . . . . .  16
+     10.1.  On-chain Anchoring (Informative) . . . . . . . . . . . .  17
+     10.2.  Composed Attestation Across Independent Producers  . . .  17
+   11. Implementation Status . . . . . . . . . . . . . . . . . . . .  19
+   12. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  21
+   13. References  . . . . . . . . . . . . . . . . . . . . . . . . .  21
+     13.1.  Normative References . . . . . . . . . . . . . . . . . .  21
 
 
 
-Etcheverry & Ives         Expires 26 April 2027                 [Page 2]
+Etcheverry & Ives         Expires 11 June 2027                  [Page 2]
 
-Internet-Draft              Action Reference                October 2026
+Internet-Draft              Action Reference               December 2026
 
 
+     13.2.  Informative References . . . . . . . . . . . . . . . . .  21
+   Appendix A.  Test Vectors . . . . . . . . . . . . . . . . . . . .  22
      A.1.  Positive Conformance Vector . . . . . . . . . . . . . . .  22
      A.2.  Negative Conformance Vector — Epoch-Integer Timestamp . .  22
-     A.3. authorization_ref Vector . . . . . . . . . . . . . . . . .  22
+     A.3. authorization_ref Vector . . . . . . . . . . . . . . . . .  23
    Appendix A.4.  External Conformance Set —
            evidence-anchor-static-analysis-v0  . . . . . . . . . . .  23
    Appendix B.  Field Mapping for Existing Systems . . . . . . . . .  24
-   Authors' Addresses  . . . . . . . . . . . . . . . . . . . . . . .  24
+   Appendix C.  Changes since draft-etcheverry-action-ref-04 . . . .  24
+   Authors' Addresses  . . . . . . . . . . . . . . . . . . . . . . .  25
 
 1.  Introduction
 
@@ -144,31 +147,30 @@ Internet-Draft              Action Reference                October 2026
    structural, not procedural — it follows from the derivation
    algorithm, not from operator policy.
 
-   An automated static analysis [AgentGraph-EvidenceAnchor] found that,
-   as of 2026-10-21, 5,122 of 13,614 MCP servers (37.6%) carry a high or
-   critical finding — hardcoded secrets, unsafe exec/eval, missing
-   authentication, or known-vulnerable dependencies — detectable by
-   static analysis alone, and 514 (3.8%) carry a critical one.  This
-   motivates an independently-verifiable evidence anchor for scan
-   results, so a relying party can confirm a verdict without trusting
-   the scanner operator.
+   An automated static analysis of 35,689 agent-ecosystem endpoints
+   [AgentGraph-EvidenceAnchor] found that 636 of 7,029 MCP servers (~9%)
+   carry a high or critical finding — hardcoded secrets, unsafe exec/
+   eval, missing authentication, or known-vulnerable dependencies —
+   detectable by static analysis alone.  This motivates an
+   independently-verifiable evidence anchor for scan results, so a
+   relying party can confirm a verdict without trusting the scanner
+   operator.
 
       |  This figure covers static analysis only; it does not cover
-      |  runtime or behavioral risk.  Methodology: AgentAvow public scan
-      |  catalog, static analysis only, snapshot 2026-10-21 (OWASP MCP
-      |  Top 10 #65; recomputable via the public flagged-stat endpoint).
+      |  runtime or behavioral risk.  Methodology: AgentGraph
+      |  EvidenceAnchor static analysis conformance set, June 2026
+      |  [AgentGraph-EvidenceAnchor].
 
    This document covers:
 
-   *  The derivation algorithm (SHA-256 over JCS-canonical JSON).
 
 
-
-
-Etcheverry & Ives         Expires 26 April 2027                 [Page 3]
+Etcheverry & Ives         Expires 11 June 2027                  [Page 3]
 
-Internet-Draft              Action Reference                October 2026
+Internet-Draft              Action Reference               December 2026
 
+
+   *  The derivation algorithm (SHA-256 over JCS-canonical JSON).
 
    *  Preimage field semantics and invariants.
 
@@ -216,15 +218,15 @@ Internet-Draft              Action Reference                October 2026
    trail:  A sequence of records (pre-execution, decision, receipt)
       correlated by action_ref across systems.
 
-3.  Action Reference Derivation
 
 
 
-
-Etcheverry & Ives         Expires 26 April 2027                 [Page 4]
+Etcheverry & Ives         Expires 11 June 2027                  [Page 4]
 
-Internet-Draft              Action Reference                October 2026
+Internet-Draft              Action Reference               December 2026
 
+
+3.  Action Reference Derivation
 
 3.1.  Preimage Fields
 
@@ -272,15 +274,15 @@ Internet-Draft              Action Reference                October 2026
 
    *  UTF-8 encoded.
 
-   *  Values are JSON strings (standard JSON escaping only).
 
 
 
-
-Etcheverry & Ives         Expires 26 April 2027                 [Page 5]
+Etcheverry & Ives         Expires 11 June 2027                  [Page 5]
 
-Internet-Draft              Action Reference                October 2026
+Internet-Draft              Action Reference               December 2026
 
+
+   *  Values are JSON strings (standard JSON escaping only).
 
    The resulting JCS payload for a conformant implementation will sort
    keys in this order: action_type < agent_id < scope < timestamp.
@@ -331,11 +333,9 @@ Internet-Draft              Action Reference                October 2026
 
 
 
-
-
-Etcheverry & Ives         Expires 26 April 2027                 [Page 6]
+Etcheverry & Ives         Expires 11 June 2027                  [Page 6]
 
-Internet-Draft              Action Reference                October 2026
+Internet-Draft              Action Reference               December 2026
 
 
 3.5.  Derivation Example
@@ -380,22 +380,19 @@ Internet-Draft              Action Reference                October 2026
    packet_version:  Forward-compatibility anchor. v1 verifiers can
       explicitly reject unknown versions rather than fail silently.
 
-   hash_algo:  Makes receipts self-describing.  If a future
-      implementation switches hash functions, receipts issued before the
-      change remain replayable.
+   hash_algo:  Makes receipts self-describing for a reader.  It does not
+      select the derivation; see Section 9.5.
 
    preimage_format:  Unambiguously identifies the serialization.  Any
-
-
-
-
-Etcheverry & Ives         Expires 26 April 2027                 [Page 7]
-
-Internet-Draft              Action Reference                October 2026
-
-
       verifier can recompute action_ref from the preimage fields using
       RFC 8785 without trusting the emitter.
+
+
+
+Etcheverry & Ives         Expires 11 June 2027                  [Page 7]
+
+Internet-Draft              Action Reference               December 2026
+
 
 4.2.  Optional Fields for Rotation Auditability
 
@@ -445,9 +442,12 @@ Internet-Draft              Action Reference                October 2026
 
 
 
-Etcheverry & Ives         Expires 26 April 2027                 [Page 8]
+
+
+
+Etcheverry & Ives         Expires 11 June 2027                  [Page 8]
 
-Internet-Draft              Action Reference                October 2026
+Internet-Draft              Action Reference               December 2026
 
 
    Note: the three optional fields in this section correspond to the
@@ -501,9 +501,9 @@ Internet-Draft              Action Reference                October 2026
 
 
 
-Etcheverry & Ives         Expires 26 April 2027                 [Page 9]
+Etcheverry & Ives         Expires 11 June 2027                  [Page 9]
 
-Internet-Draft              Action Reference                October 2026
+Internet-Draft              Action Reference               December 2026
 
 
    A trail that passes the first three checks but fails the fourth
@@ -557,9 +557,9 @@ Internet-Draft              Action Reference                October 2026
 
 
 
-Etcheverry & Ives         Expires 26 April 2027                [Page 10]
+Etcheverry & Ives         Expires 11 June 2027                 [Page 10]
 
-Internet-Draft              Action Reference                October 2026
+Internet-Draft              Action Reference               December 2026
 
 
    *  A CrewAI idempotency key (crewAI PR #5822 — key derivation
@@ -613,9 +613,9 @@ Internet-Draft              Action Reference                October 2026
 
 
 
-Etcheverry & Ives         Expires 26 April 2027                [Page 11]
+Etcheverry & Ives         Expires 11 June 2027                 [Page 11]
 
-Internet-Draft              Action Reference                October 2026
+Internet-Draft              Action Reference               December 2026
 
 
    *  guardrail-provider-v1: authorization_ref derivation vectors
@@ -641,7 +641,7 @@ Internet-Draft              Action Reference                October 2026
       counterparty-ref-v1, 3 vectors, 2 implementations byte-identical,
       production service.
 
-   *  examples/conformance/agentoracle-v1/ — TKCollective (Tanilo +
+   *  examples/conformance/agentoracle-v1/ — TKCollective (AgentOracle +
       AgentTrust), 10 vectors, cross-issuer property verified.
 
    *  examples/conformance/presidio-x402/ — vstantch/presidio-group.eu,
@@ -669,9 +669,9 @@ Internet-Draft              Action Reference                October 2026
 
 
 
-Etcheverry & Ives         Expires 26 April 2027                [Page 12]
+Etcheverry & Ives         Expires 11 June 2027                 [Page 12]
 
-Internet-Draft              Action Reference                October 2026
+Internet-Draft              Action Reference               December 2026
 
 
    Implementations MUST NOT derive action_ref at the invoking agent's
@@ -725,9 +725,9 @@ Internet-Draft              Action Reference                October 2026
 
 
 
-Etcheverry & Ives         Expires 26 April 2027                [Page 13]
+Etcheverry & Ives         Expires 11 June 2027                 [Page 13]
 
-Internet-Draft              Action Reference                October 2026
+Internet-Draft              Action Reference               December 2026
 
 
 9.  Security Considerations
@@ -745,9 +745,9 @@ Internet-Draft              Action Reference                October 2026
       specific authorization decision.  A replayed action_ref with a
       different authorization decision will fail check 4.
 
-   *  signing-trust-ref-v1: an operator-independent signature over the
-      full receipt envelope.  An attacker cannot substitute a different
-      receipt without invalidating the signature.
+   *  signing-trust-ref-v1: a record of who signed a given action_ref.
+      It commits to action_ref and the signer, not to the other fields
+      of the receipt envelope (see Section 9.5).
 
    A verifier that checks action_ref alone (without authorization_ref
    and signature) cannot detect replay.  This specification requires
@@ -781,9 +781,9 @@ Internet-Draft              Action Reference                October 2026
 
 
 
-Etcheverry & Ives         Expires 26 April 2027                [Page 14]
+Etcheverry & Ives         Expires 11 June 2027                 [Page 14]
 
-Internet-Draft              Action Reference                October 2026
+Internet-Draft              Action Reference               December 2026
 
 
    3.  No field in the preimage is derived from an operator-controlled
@@ -809,6 +809,78 @@ Internet-Draft              Action Reference                October 2026
    This is not an additional preimage field: it is a statement about how
    conformance to this section is established, not about what is hashed.
 
+9.5.  Algorithm Fields Are Not Committed
+
+   The hash_algo and preimage_format fields of the receipt envelope
+   (Section 4.1) are not part of the preimage, and this document defines
+   no signature over the envelope, so action_ref does not commit to
+   them: anyone handling the receipt can change them without changing
+   the digest.  A signature or envelope hash defined by another layer
+   can cover them; signing-trust-ref-v1, as specified, commits to
+   action_ref and the signer, not to these fields.
+
+   A verifier therefore MUST NOT choose a hash function or a
+   serialization from these fields.  It selects the derivation from the
+   action_ref string itself.  This document defines one derivation: a
+   64-character lowercase hexadecimal string, SHA-256 over JCS
+   (Section 3.3).  If hash_algo is present and is not "sha256", or
+   preimage_format is present and does not name RFC 8785 JCS ("jcs-
+   rfc8785" and "jcs-rfc8785-v1" both do), the verifier MUST NOT report
+   the receipt as verified.  It also MUST NOT recompute with the
+   declared values instead.
+
+   A different hash function or serialization is a new derivation with
+   its own marker in the hash string, never a new value of hash_algo
+   alone.  Revision -04 described hash_algo as the means of switching
+   hash functions; that is withdrawn, because an uncommitted algorithm
+   field lets a third party pick a weaker check.
+
+
+
+Etcheverry & Ives         Expires 11 June 2027                 [Page 15]
+
+Internet-Draft              Action Reference               December 2026
+
+
+9.6.  Post-Quantum Considerations
+
+   This section states what this document depends on; it adds no new
+   requirement on implementations.
+
+   *  *The identifier depends only on SHA-256.* action_ref is a SHA-256
+      digest of a JCS serialization.  It has no signature, so breaking
+      elliptic-curve or RSA signatures does not by itself let anyone
+      produce a different preimage for an existing action_ref.  Generic
+      quantum search reduces the cost of a second-preimage search on
+      SHA-256 from about 2^256 to about 2^128 quantum evaluations of
+      SHA-256; this document does not claim a margin beyond that.
+      Collision resistance is also assumed, for the party that computed
+      the value; this document does not claim a quantum margin for
+      collisions.
+
+   *  *What this document does not cover.* Signatures over receipts or
+      envelopes, the record of who signed them (signing-trust-ref-v1),
+      and the security of a ledger an action_ref is anchored on are
+      outside this document.  A post-quantum migration of those layers
+      is theirs to declare.  This document does not make a signed
+      receipt post-quantum.
+
+   *  *Changing the hash function.* If SHA-256 has to be replaced, the
+      replacement is a new derivation with its own marker in the hash
+      string; existing values stay verifiable under their own
+      derivation.  See Section 9.5 for why hash_algo cannot carry that
+      change.
+
+   *  *Anchored values and later signature breaks.* An action_ref
+      anchored by digest (Section 10.1) is evidence that its preimage
+      was committed by the time of the anchor.  That evidence does not
+      depend on any signature over the receipt, so it is not undone if
+      such signatures later become forgeable.  It does not by itself
+      show who anchored it.  It does depend on the ledger's history up
+      to the anchor not being rewritten, and, like any anchor of a value
+      computable in advance, it proves commitment by that time, not that
+      the action happened.
+
 10.  Interoperability Considerations
 
    action_ref is compatible with SCITT transparency logs [RFC9943] as an
@@ -818,6 +890,14 @@ Internet-Draft              Action Reference                October 2026
    content-addressed identifier defined in this specification.  The on-
    chain anchor described in Section 10.1 serves the same purpose: both
    bind a content-addressed identifier to evidence of existence held by
+
+
+
+Etcheverry & Ives         Expires 11 June 2027                 [Page 16]
+
+Internet-Draft              Action Reference               December 2026
+
+
    a system the operator does not control.  The on-chain variant does
    not require a Transparency Service deployment.  Hardware-backed
    endorsement is a property of particular Transparency Service
@@ -828,27 +908,6 @@ Internet-Draft              Action Reference                October 2026
    within SCITT-enabled infrastructure MAY substitute a SCITT receipt
    for the on-chain anchor without changing the action_ref derivation
    algorithm or the receipt envelope structure defined in this document.
-
-
-
-
-
-
-
-
-
-Etcheverry & Ives         Expires 26 April 2027                [Page 15]
-
-Internet-Draft              Action Reference                October 2026
-
-
-   [I-D.pidlisnyi-aps], Section 5.2, defines an external action
-   reference ("action-ref-v1-jcs-sha256") over the same four fields and
-   the same SHA-256 over RFC 8785 construction as action_ref, used to
-   correlate APS-governed actions with records from outside an APS
-   deployment.  APS identifies its own governed actions with a
-   different, wider reference (its Section 5.1), and its external form
-   is not used to identify APS decisions or receipts.
 
 10.1.  On-chain Anchoring (Informative)
 
@@ -882,27 +941,19 @@ Internet-Draft              Action Reference                October 2026
    the other two.  Each leg is cited by the identifier its own producer
    publishes:
 
-
-
-
-
-
-
-
-
-
-
-
-Etcheverry & Ives         Expires 26 April 2027                [Page 16]
-
-Internet-Draft              Action Reference                October 2026
-
-
    *  A transparent-execution leg (WYRIWE): a deployed Sepolia contract
       at 0x3f98686f2D286A95435BA5916ec663219BE387Ad, checkable via a
       read-only call to verify(bytes32 inputHash, bytes32 outputHash,
       bytes calldata_, bytes context) returns (bool) (selector
       0xfc2b4271) against input hash
+
+
+
+Etcheverry & Ives         Expires 11 June 2027                 [Page 17]
+
+Internet-Draft              Action Reference               December 2026
+
+
       cfacbfe211cf3be67a1d64a6499a2af0ae475e2c0965c2a42f969d243df2b6cd —
       no transaction of its own; verification is a live contract read,
       not an anchored write.  A complete, reproducible eth_call against
@@ -949,9 +1000,14 @@ Internet-Draft              Action Reference                October 2026
 
 
 
-Etcheverry & Ives         Expires 26 April 2027                [Page 17]
+
+
+
+
+
+Etcheverry & Ives         Expires 11 June 2027                 [Page 18]
 
-Internet-Draft              Action Reference                October 2026
+Internet-Draft              Action Reference               December 2026
 
 
    0xfc2b4271
@@ -1005,9 +1061,9 @@ Internet-Draft              Action Reference                October 2026
 
 
 
-Etcheverry & Ives         Expires 26 April 2027                [Page 18]
+Etcheverry & Ives         Expires 11 June 2027                 [Page 19]
 
-Internet-Draft              Action Reference                October 2026
+Internet-Draft              Action Reference               December 2026
 
 
    *  *argentum-core reference (Rama).* verify.py and verify.mjs in
@@ -1031,40 +1087,20 @@ Internet-Draft              Action Reference                October 2026
       the pinned conformance Action in CI, run 37103514980 (2026-10-03).
       This covers that helper only.
 
-   *  *AgentAvow (formerly AgentGraph; Kenne Ives).* An independent
-      author-set of seven vectors, reproduced with the rfc8785 Python
-      library and Node built-ins, including Vector 1 of
-      Appendix "Appendix A.  Test Vectors", together with a JCS
-      comparison-semantics author-set produced with the rfc8785
-      reference library (canonicalisation identifier jcs-rfc8785-v1),
-      independent of the trail set in this repository.
+   *  *AgentGraph (agentgraph-co).* An independent author-set of seven
+      vectors, reproduced with the rfc8785 Python library and Node
+      built-ins, including Vector 1 of Appendix "Appendix A.  Test
+      Vectors".
 
-   *  *SafeAgent (azender1).* Listed in argentum-core PROVIDERS.md as a
-      Verified Provider, with a merged conformance set and production
-      trails since June 2026.
+   *  *AgentAvow (Kenne Ives).* A JCS comparison-semantics author-set
+      produced with the rfc8785 reference library (canonicalisation
+      identifier jcs-rfc8785-v1), independent of the trail set in this
+      repository.
 
-   *  *Tanilo with AgentTrust (TKCollective).* Listed in argentum-core
-      PROVIDERS.md as a Declared Provider, with a merged conformance set
-      (self-certified by TKCollective; see https://tanilo.io/trust for
-      disclosure of the verification limits on some historical
-      receipts).
-
-
-
-
-
-
-
-
-
-
-
-
-
-Etcheverry & Ives         Expires 26 April 2027                [Page 19]
-
-Internet-Draft              Action Reference                October 2026
-
+   *  *SafeAgent (azender1) and AgentOracle with AgentTrust
+      (TKCollective).* Listed in argentum-core PROVIDERS.md as a
+      Verified Provider and a Declared Provider respectively, with
+      merged conformance sets and production trails since June 2026.
 
    *  *AXES reference tooling (Magentix AI).* An independent
       recomputation, using the AXES RFC 8785 path, of the 13 v1 vectors
@@ -1076,6 +1112,15 @@ Internet-Draft              Action Reference                October 2026
       <https://github.com/magentixai/axes>.  This entry was contributed
       by Magentix AI, a committer of the Composable Evidence Criteria
       lab.
+
+
+
+
+
+Etcheverry & Ives         Expires 11 June 2027                 [Page 20]
+
+Internet-Draft              Action Reference               December 2026
+
 
 12.  IANA Considerations
 
@@ -1110,35 +1155,28 @@ Internet-Draft              Action Reference                October 2026
               Implementation and Conformance Suite", 2026,
               <https://github.com/giskard09/argentum-core>.
 
-
-
-
-
-
-
-
-Etcheverry & Ives         Expires 26 April 2027                [Page 20]
-
-Internet-Draft              Action Reference                October 2026
-
-
-   [CTEF]     kenneives, K., "Composable Trust Evidence Format", Also
-              available at
-              <https://github.com/AgentAvow/AgentAvow/tree/main/docs/
-              standards>, 2026,
-              <https://github.com/a2aproject/A2A/discussions/1734>.
+   [CTEF]     kenneives, K., "Composable Trust Evaluation Framework
+              (CTEF)", 2026,
+              <https://github.com/kenneives/agent-graph-toolkit>.
 
    [AgentGraph-EvidenceAnchor]
               kenneives, K., "evidence-anchor-static-analysis-v0: Static
               analysis conformance set for action_ref", June 2026,
-              <https://github.com/AgentAvow/AgentAvow/tree/main/docs/
-              conformance/evidence-anchor-static-analysis-v0>.
+              <https://github.com/agentgraph-co/agentgraph>.
 
    [RFC9943]  Birkholz, H., Delignat-Lavaud, A., Fournet, C., Deshpande,
               Y., and S. Lasker, "An Architecture for Trustworthy and
               Transparent Digital Supply Chains", RFC 9943,
               DOI 10.17487/RFC9943, June 2026,
               <https://www.rfc-editor.org/info/rfc9943>.
+
+
+
+
+Etcheverry & Ives         Expires 11 June 2027                 [Page 21]
+
+Internet-Draft              Action Reference               December 2026
+
 
    [RFC9942]  Steele, O., Birkholz, H., Delignat-Lavaud, A., and C.
               Fournet, "CBOR Object Signing and Encryption (COSE)
@@ -1157,26 +1195,6 @@ Internet-Draft              Action Reference                October 2026
               profile-06, 22 October 2026,
               <https://datatracker.ietf.org/doc/draft-ietf-scitt-
               receipts-ccf-profile/>.
-
-   [I-D.pidlisnyi-aps]
-              Pidlisnyi, T., "Agent Passport System (APS): Verifiable
-              Authority, Lifecycle, Enforcement, and Evidence for AI
-              Agents", Work in Progress, Internet-Draft, draft-
-              pidlisnyi-aps-04, 28 September 2026,
-              <https://datatracker.ietf.org/doc/html/draft-pidlisnyi-
-              aps-04>.
-
-
-
-
-
-
-
-
-Etcheverry & Ives         Expires 26 April 2027                [Page 21]
-
-Internet-Draft              Action Reference                October 2026
-
 
 Appendix A.  Test Vectors
 
@@ -1202,6 +1220,20 @@ A.1.  Positive Conformance Vector
 
 A.2.  Negative Conformance Vector — Epoch-Integer Timestamp
 
+
+
+
+
+
+
+
+
+
+Etcheverry & Ives         Expires 11 June 2027                 [Page 22]
+
+Internet-Draft              Action Reference               December 2026
+
+
    Vector: neg-b01-epoch-integer (recompute-drift-v1)
 
    Same action as A.1, but timestamp hashed as epoch-ms integer
@@ -1215,24 +1247,6 @@ A.2.  Negative Conformance Vector — Epoch-Integer Timestamp
    a different hash and correctly reject the receipt.
 
 A.3. authorization_ref Vector
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-Etcheverry & Ives         Expires 26 April 2027                [Page 22]
-
-Internet-Draft              Action Reference                October 2026
-
 
    Vector: step_2b_authorization_ref (guardrail-provider-v1)
 
@@ -1269,6 +1283,13 @@ analysis-v0
        the rfc8785 Python library and Node built-ins — two independent
        implementation lineages agreeing on the same digest.
 
+
+
+Etcheverry & Ives         Expires 11 June 2027                 [Page 23]
+
+Internet-Draft              Action Reference               December 2026
+
+
    3.  *Live ecosystem seam:* the payment-charge vector's action_ref is
        identical to the one carried in AgentGraph's v0.4 pre-execution-
        verdict-v0 verifier fixture, where it is byte-matched across the
@@ -1276,19 +1297,9 @@ analysis-v0
        derivation is exercised live, not only specified.
 
    All 4 vectors are byte-verified in the conformance directory at
-   <https://github.com/AgentAvow/AgentAvow/tree/main/docs/conformance/
-   evidence-anchor-static-analysis-v0>.  The set was contributed under
-   argentum-core PR #21 (evidence-anchor-static-analysis-v0, merged
-   2026-06-24).
-
-
-
-
-
-Etcheverry & Ives         Expires 26 April 2027                [Page 23]
-
-Internet-Draft              Action Reference                October 2026
-
+   <https://github.com/agentgraph-co/agentgraph>.  The set was
+   contributed under AGT PR #21 (evidence-anchor-static-analysis-v0,
+   merged 2026-06-24).
 
 Appendix B.  Field Mapping for Existing Systems
 
@@ -1306,7 +1317,7 @@ Appendix B.  Field Mapping for Existing Systems
    |(PaulieB14)   |address   |type                |production          |
    |              |(EIP-55)  |                    |                    |
    +--------------+----------+--------------------+--------------------+
-   |Tanilo/       |issuer DID|oracle action type  |Two issuers, cross- |
+   |AgentOracle/  |issuer DID|oracle action type  |Two issuers, cross- |
    |AgentTrust    |          |                    |issuer property     |
    |(TKCollective)|          |                    |                    |
    +--------------+----------+--------------------+--------------------+
@@ -1319,6 +1330,43 @@ Appendix B.  Field Mapping for Existing Systems
    +--------------+----------+--------------------+--------------------+
 
                                   Table 3
+
+Appendix C.  Changes since draft-etcheverry-action-ref-04
+
+   This appendix is to be removed before publication as an RFC.
+
+
+
+
+
+
+
+Etcheverry & Ives         Expires 11 June 2027                 [Page 24]
+
+Internet-Draft              Action Reference               December 2026
+
+
+   *  New Section 9.5: hash_algo and preimage_format are not committed
+      by action_ref; a verifier selects the derivation from the
+      action_ref string, does not report a receipt as verified when
+      those fields name another hash function or serialization, and does
+      not recompute with the declared values.
+
+   *  Section 4.1: the hash_algo description no longer says that a
+      switch of hash function is handled by that field.  A different
+      hash function is a new derivation with its own marker in the hash
+      string.
+
+   *  Section 9.1: corrected the description of signing-trust-ref-v1.
+      It commits to action_ref and the signer; -04 described it as a
+      signature over the full receipt envelope, which it is not.
+
+   *  New Section 9.6, stating what this document depends on (SHA-256
+      second-preimage and collision resistance) and what it does not
+      cover.  It adds no requirement.
+
+   *  No change to the derivation, the preimage fields, the test vectors
+      or Implementation Status.
 
 Authors' Addresses
 
@@ -1341,4 +1389,12 @@ Authors' Addresses
 
 
 
-Etcheverry & Ives         Expires 26 April 2027                [Page 24]
+
+
+
+
+
+
+
+
+Etcheverry & Ives         Expires 11 June 2027                 [Page 25]

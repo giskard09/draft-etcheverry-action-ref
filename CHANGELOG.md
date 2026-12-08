@@ -1,6 +1,9 @@
 # Changelog
 
-## draft-etcheverry-action-ref-05 (proposed)
+## draft-etcheverry-action-ref-06 (pending)
+
+Moved here from the unsubmitted -05 of 2026-10-23 (commits 902a2a0, 122a9e8, 74d8a0d, kept on branch
+`rev-06-pending`), which this -05 supersedes:
 
 - 2026-10-23 — Section 11 (Implementation Status): renamed AgentOracle to Tanilo in the three prose
   references (the conformance-set path `examples/conformance/agentoracle-v1/` is left unchanged, per
@@ -11,6 +14,22 @@
   supports.
 - Requested by TKCollective (giskard09/draft-etcheverry-action-ref#11); for the authors to accept,
   change or drop.
+
+## draft-etcheverry-action-ref-05
+
+- 2026-12-08 — Based on -04 as submitted; supersedes the unsubmitted -05 of 2026-10-23, whose changes move to -06.
+- New Security Considerations subsection, Algorithm Fields Are Not Committed: `hash_algo` and `preimage_format`
+  are not committed by action_ref; a verifier selects the derivation from the action_ref string, must not report
+  a receipt as verified when those fields name another hash function or serialization, and must not recompute
+  with the declared values. Carried from argentum-core docs/spec/action-ref.md at 6066005 (merge of #217).
+- Canonical Receipt Envelope, Required Fields: the `hash_algo` description no longer says that a switch of hash
+  function is handled by that field.
+- Replay Attack Surface: corrected the description of signing-trust-ref-v1, which commits to action_ref and the
+  signer, not to the full receipt envelope.
+- New Security Considerations subsection, Post-Quantum Considerations (from the same source). It adds no
+  requirement.
+- New Appendix C, Changes since -04. No change to the derivation, the preimage fields, the test vectors or
+  Implementation Status.
 
 ## draft-etcheverry-action-ref-04 (proposed)
 
