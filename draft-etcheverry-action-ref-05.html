@@ -1831,7 +1831,8 @@ SHA-256:
           <dd class="break"></dd>
 <dt id="section-4.1-3.5">preimage_format:</dt>
           <dd style="margin-left: 1.5em" id="section-4.1-3.6">
-            Unambiguously identifies the serialization. Any verifier can
+            Names the serialization for a reader; it does not select it (see
+            <a href="#algorithm-fields" class="auto internal xref">Section 9.5</a>). Any verifier can
             recompute action_ref from the preimage fields using RFC 8785 without
             trusting the emitter.<a href="#section-4.1-3.6" class="pilcrow">¶</a>
 </dd>
@@ -2312,9 +2313,9 @@ authorization_ref = SHA-256(JCS({
 <p id="section-9.5-1">
           The hash_algo and preimage_format fields of the receipt envelope
           (<a href="#envelope-required" class="auto internal xref">Section 4.1</a>) are not part of the preimage,
-          and this document defines no signature over the envelope, so
-          action_ref does not commit to them: anyone handling the receipt can
-          change them without changing the digest. A signature or envelope
+          so action_ref does not commit to them, and this document defines no
+          signature over the envelope that would: anyone handling the receipt
+          can change them without changing the digest. A signature or envelope
           hash defined by another layer can cover them; signing-trust-ref-v1,
           as specified, commits to action_ref and the signer, not to these
           fields.<a href="#section-9.5-1" class="pilcrow">¶</a></p>
@@ -2381,7 +2382,12 @@ authorization_ref = SHA-256(JCS({
             not by itself show who anchored it. It does depend on the ledger's
             history up to the anchor not being rewritten, and, like any anchor
             of a value computable in advance, it proves commitment by that
-            time, not that the action happened.<a href="#section-9.6-2.4" class="pilcrow">¶</a>
+            time, not that the action happened. This applies to the on-chain
+            anchor of <a href="#on-chain-anchor" class="auto internal xref">Section 10.1</a>. A SCITT receipt
+            substituted under <a href="#interoperability" class="auto internal xref">Section 10</a> is a signed
+            inclusion proof <span>[<a href="#RFC9942" class="cite xref">RFC9942</a>]</span>; its evidence depends on
+            the Transparency Service's signature and falls under the previous
+            bullet.<a href="#section-9.6-2.4" class="pilcrow">¶</a>
 </li>
         </ul>
 </section>
@@ -2911,15 +2917,24 @@ b9f8494a4a5943687d105769556be2963271e37f2216d2afd279e5b260261327
             give complete replay resistance: they narrow a replay to the same
             authorization decision and the same signer, and the other envelope
             fields need a signature or hash over the envelope, which this
-            document does not define. The list is introduced as the fields
-            used for replay detection rather than as replay protection.<a href="#appendix-D-2.3" class="pilcrow">¶</a>
+            document does not define.<a href="#appendix-D-2.3" class="pilcrow">¶</a>
 </li>
         <li class="normal" id="appendix-D-2.4">New <a href="#post-quantum" class="auto internal xref">Section 9.6</a>, stating what this document
             depends on (SHA-256 second-preimage and collision resistance) and
-            what it does not cover. It adds no requirement.<a href="#appendix-D-2.4" class="pilcrow">¶</a>
+            what it does not cover. It adds no requirement. Its bullet on
+            anchored values applies to the on-chain anchor of
+            <a href="#on-chain-anchor" class="auto internal xref">Section 10.1</a>; a SCITT receipt substituted under
+            <a href="#interoperability" class="auto internal xref">Section 10</a> is a signed inclusion proof and
+            falls under the bullet on what this document does not cover.<a href="#appendix-D-2.4" class="pilcrow">¶</a>
 </li>
-        <li class="normal" id="appendix-D-2.5">No change to the derivation, the preimage fields, the test vectors
-            or Implementation Status.<a href="#appendix-D-2.5" class="pilcrow">¶</a>
+        <li class="normal" id="appendix-D-2.5">
+          <a href="#envelope-required" class="auto internal xref">Section 4.1</a>: the preimage_format
+            description says the field names the serialization for a reader
+            and does not select it.<a href="#appendix-D-2.5" class="pilcrow">¶</a>
+</li>
+        <li class="normal" id="appendix-D-2.6">No change to the derivation, the preimage fields, the test vectors
+            or Implementation Status. No test vector exercises
+            <a href="#algorithm-fields" class="auto internal xref">Section 9.5</a> in this revision.<a href="#appendix-D-2.6" class="pilcrow">¶</a>
 </li>
       </ul>
 </section>

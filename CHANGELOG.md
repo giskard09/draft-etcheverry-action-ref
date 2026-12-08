@@ -23,15 +23,17 @@ Moved here from the unsubmitted -05 of 2026-10-23 (commits 902a2a0, 122a9e8, 74d
   a receipt as verified when those fields name another hash function or serialization, and must not recompute
   with the declared values. Carried from argentum-core docs/spec/action-ref.md at 6066005 (merge of #217).
 - Canonical Receipt Envelope, Required Fields: the `hash_algo` description no longer says that a switch of hash
-  function is handled by that field.
+  function is handled by that field. The `preimage_format` description says the field names the serialization for a reader
+  and does not select it.
 - Replay Attack Surface: corrected the description of signing-trust-ref-v1, which commits to action_ref and the
   signer, not to the full receipt envelope. The closing paragraph no longer claims complete replay
   resistance: the two fields narrow a replay to the same authorization decision and signer; the other envelope fields
   need a signature or hash over the envelope, which this document does not define.
 - New Security Considerations subsection, Post-Quantum Considerations (from the same source). It adds no
-  requirement.
+  requirement. The bullet on anchored values applies to the on-chain anchor of Section 10.1; a SCITT receipt
+  substituted under Section 10 is a signed inclusion proof and falls under the previous bullet.
 - New Appendix C, Changes since -04. No change to the derivation, the preimage fields, the test vectors or
-  Implementation Status.
+  Implementation Status. No test vector exercises Section 9.5 in this revision.
 
 ## draft-etcheverry-action-ref-04 (proposed)
 
