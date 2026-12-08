@@ -41,7 +41,7 @@
       </address>
     </author>
 
-    <date year="2026" month="October" day="23"/>
+    <date year="2026" month="December" day="8"/>
 
     <area>General</area>
     <workgroup>Independent Submission</workgroup>
@@ -107,12 +107,11 @@
         operator policy.
       </t>
       <t>
-        An automated static analysis
-        <xref target="AgentGraph-EvidenceAnchor"/> found that, as of
-        2026-10-21, 5,122 of 13,614 MCP servers (37.6%) carry a high or
-        critical finding — hardcoded secrets, unsafe exec/eval, missing
-        authentication, or known-vulnerable dependencies — detectable by
-        static analysis alone, and 514 (3.8%) carry a critical one.
+        An automated static analysis of 35,689 agent-ecosystem endpoints
+        <xref target="AgentGraph-EvidenceAnchor"/> found that 636 of 7,029
+        MCP servers (~9%) carry a high or critical finding — hardcoded secrets,
+        unsafe exec/eval, missing authentication, or known-vulnerable
+        dependencies — detectable by static analysis alone.
         This motivates an independently-verifiable evidence anchor for scan
         results, so a relying party can confirm a verdict without trusting
         the scanner operator.
@@ -120,9 +119,9 @@
       <aside>
         <t>
           This figure covers static analysis only; it does not cover runtime
-          or behavioral risk. Methodology: AgentAvow public scan catalog,
-          static analysis only, snapshot 2026-10-21 (OWASP MCP Top 10 #65;
-          recomputable via the public flagged-stat endpoint).
+          or behavioral risk. Methodology: AgentGraph EvidenceAnchor static
+          analysis conformance set, June 2026
+          <xref target="AgentGraph-EvidenceAnchor"/>.
         </t>
       </aside>
       <t>
@@ -372,12 +371,13 @@ SHA-256:
           </dd>
           <dt>hash_algo:</dt>
           <dd>
-            Makes receipts self-describing. If a future implementation switches
-            hash functions, receipts issued before the change remain replayable.
+            Makes receipts self-describing for a reader. It does not select
+            the derivation; see <xref target="algorithm-fields"/>.
           </dd>
           <dt>preimage_format:</dt>
           <dd>
-            Unambiguously identifies the serialization. Any verifier can
+            Names the serialization for a reader; it does not select it (see
+            <xref target="algorithm-fields"/>). Any verifier can
             recompute action_ref from the preimage fields using RFC 8785 without
             trusting the emitter.
           </dd>
@@ -637,7 +637,7 @@ authorization_ref = SHA-256(JCS({
         <li>examples/conformance/graph-advocate/ — PaulieB14 (Graph Advocate),
             counterparty-ref-v1, 3 vectors, 2 implementations byte-identical,
             production service.</li>
-        <li>examples/conformance/agentoracle-v1/ — TKCollective (Tanilo +
+        <li>examples/conformance/agentoracle-v1/ — TKCollective (AgentOracle +
             AgentTrust), 10 vectors, cross-issuer property verified.</li>
         <li>examples/conformance/presidio-x402/ — vstantch/presidio-group.eu,
             PII screening with composition, 3 vectors.</li>
@@ -728,20 +728,23 @@ authorization_ref = SHA-256(JCS({
           action_ref alone does not prevent replay.
         </t>
         <t>
-          Replay protection requires the receipt to carry:
+          Replay detection uses two fields of the receipt:
         </t>
         <ul spacing="normal">
           <li>authorization_ref (Section 5.2): binds the identifier to a specific
               authorization decision. A replayed action_ref with a different
               authorization decision will fail check 4.</li>
-          <li>signing-trust-ref-v1: an operator-independent signature over the
-              full receipt envelope. An attacker cannot substitute a different
-              receipt without invalidating the signature.</li>
+          <li>signing-trust-ref-v1: a record of who signed a given action_ref.
+              It commits to action_ref and the signer, not to the other fields
+              of the receipt envelope (see <xref target="algorithm-fields"/>).</li>
         </ul>
         <t>
-          A verifier that checks action_ref alone (without authorization_ref and
-          signature) cannot detect replay. This specification requires both fields
-          for complete replay resistance.
+          A verifier that checks action_ref alone cannot detect replay.
+          authorization_ref and signing-trust-ref-v1 narrow a replay to the
+          same authorization decision and the same signer; they do not cover
+          the other fields of the receipt envelope. Protecting those fields
+          requires a signature or hash over the envelope, which this document
+          does not define.
         </t>
       </section>
 
@@ -803,6 +806,91 @@ authorization_ref = SHA-256(JCS({
           section is established, not about what is hashed.
         </t>
       </section>
+
+      <section anchor="algorithm-fields" numbered="true" toc="default">
+        <name>Algorithm Fields Are Not Committed</name>
+        <t>
+          The hash_algo and preimage_format fields of the receipt envelope
+          (<xref target="envelope-required"/>) are not part of the preimage,
+          so action_ref does not commit to them, and this document defines no
+          signature over the envelope that would: anyone handling the receipt
+          can change them without changing the digest. A signature or envelope
+          hash defined by another layer can cover them; signing-trust-ref-v1,
+          as specified, commits to action_ref and the signer, not to these
+          fields.
+        </t>
+        <t>
+          A verifier therefore MUST NOT choose a hash function or a
+          serialization from these fields. It selects the derivation from the
+          action_ref string itself. This document defines one derivation: a
+          64-character lowercase hexadecimal string, SHA-256 over JCS
+          (<xref target="hash"/>). If hash_algo is present and is not
+          "sha256", or preimage_format is present and does not name RFC 8785
+          JCS ("jcs-rfc8785" and "jcs-rfc8785-v1" both do), the verifier MUST
+          NOT report the receipt as verified. It also MUST NOT recompute with
+          the declared values instead.
+        </t>
+        <t>
+          A different hash function or serialization is a new derivation with
+          its own marker in the hash string, never a new value of hash_algo
+          alone. Revision -04 described hash_algo as the means of switching
+          hash functions; that is withdrawn, because an uncommitted algorithm
+          field lets a third party pick a weaker check.
+        </t>
+      </section>
+
+      <section anchor="post-quantum" numbered="true" toc="default">
+        <name>Post-Quantum Considerations</name>
+        <t>
+          This section states what this document depends on; it adds no new
+          requirement on implementations.
+        </t>
+        <ul spacing="normal">
+          <li>
+            <strong>The identifier depends only on SHA-256.</strong>
+            action_ref is a SHA-256 digest of a JCS serialization. It has no
+            signature, so breaking elliptic-curve or RSA signatures does not
+            by itself let anyone produce a different preimage for an existing
+            action_ref. Generic quantum search reduces the cost of a
+            second-preimage search on SHA-256 from about 2^256 to about 2^128
+            quantum evaluations of SHA-256; this document does not claim a
+            margin beyond that. Collision resistance is also assumed, for the
+            party that computed the value; this document does not claim a
+            quantum margin for collisions.
+          </li>
+          <li>
+            <strong>What this document does not cover.</strong> Signatures over
+            receipts or envelopes, the record of who signed them
+            (signing-trust-ref-v1), and the security of a ledger an action_ref
+            is anchored on are outside this document. A post-quantum migration
+            of those layers is theirs to declare. This document does not make
+            a signed receipt post-quantum.
+          </li>
+          <li>
+            <strong>Changing the hash function.</strong> If SHA-256 has to be
+            replaced, the replacement is a new derivation with its own marker
+            in the hash string; existing values stay verifiable under their own
+            derivation. See <xref target="algorithm-fields"/> for why hash_algo
+            cannot carry that change.
+          </li>
+          <li>
+            <strong>Anchored values and later signature breaks.</strong> An
+            action_ref anchored by digest (<xref target="on-chain-anchor"/>) is
+            evidence that its preimage was committed by the time of the anchor.
+            That evidence does not depend on any signature over the receipt, so
+            it is not undone if such signatures later become forgeable. It does
+            not by itself show who anchored it. It does depend on the ledger's
+            history up to the anchor not being rewritten, and, like any anchor
+            of a value computable in advance, it proves commitment by that
+            time, not that the action happened. This applies to the on-chain
+            anchor of <xref target="on-chain-anchor"/>. A SCITT receipt
+            substituted under <xref target="interoperability"/> is a signed
+            inclusion proof <xref target="RFC9942"/>; its evidence depends on
+            the Transparency Service's signature and falls under "What this
+            document does not cover" above.
+          </li>
+        </ul>
+      </section>
     </section>
 
     <section anchor="interoperability" numbered="true" toc="default">
@@ -828,16 +916,6 @@ authorization_ref = SHA-256(JCS({
         MAY substitute a SCITT receipt for the on-chain anchor without
         changing the action_ref derivation algorithm or the receipt
         envelope structure defined in this document.
-      </t>
-      <t>
-        <xref target="I-D.pidlisnyi-aps"/>, Section 5.2, defines an external
-        action reference ("action-ref-v1-jcs-sha256") over the same four
-        fields and the same SHA-256 over RFC 8785 construction as
-        action_ref, used to correlate APS-governed actions with records
-        from outside an APS deployment. APS identifies its own governed
-        actions with a different, wider reference (its Section 5.1), and
-        its external form is not used to identify APS decisions or
-        receipts.
       </t>
 
       <section anchor="on-chain-anchor" numbered="true" toc="default">
@@ -1028,25 +1106,22 @@ cfacbfe211cf3be67a1d64a6499a2af0ae475e2c0965c2a42f969d243df2b6cd
           (2026-10-03). This covers that helper only.
         </li>
         <li>
-          <strong>AgentAvow (formerly AgentGraph; Kenne Ives).</strong> An
-          independent author-set of seven vectors, reproduced with the
-          rfc8785 Python library and Node built-ins, including Vector 1 of
-          <xref target="test-vectors"/>, together with a JCS
-          comparison-semantics author-set produced with the rfc8785
-          reference library (canonicalisation identifier jcs-rfc8785-v1),
-          independent of the trail set in this repository.
+          <strong>AgentGraph (agentgraph-co).</strong> An independent
+          author-set of seven vectors, reproduced with the rfc8785 Python
+          library and Node built-ins, including Vector 1 of
+          <xref target="test-vectors"/>.
         </li>
         <li>
-          <strong>SafeAgent (azender1).</strong> Listed in argentum-core
-          PROVIDERS.md as a Verified Provider, with a merged conformance
-          set and production trails since June 2026.
+          <strong>AgentAvow (Kenne Ives).</strong> A JCS comparison-semantics
+          author-set produced with the rfc8785 reference library
+          (canonicalisation identifier jcs-rfc8785-v1), independent of the
+          trail set in this repository.
         </li>
         <li>
-          <strong>Tanilo with AgentTrust (TKCollective).</strong> Listed in
-          argentum-core PROVIDERS.md as a Declared Provider, with a merged
-          conformance set (self-certified by TKCollective; see
-          <eref target="https://tanilo.io/trust"/> for disclosure of the
-          verification limits on some historical receipts).
+          <strong>SafeAgent (azender1) and AgentOracle with AgentTrust
+          (TKCollective).</strong> Listed in argentum-core PROVIDERS.md as a
+          Verified Provider and a Declared Provider respectively, with
+          merged conformance sets and production trails since June 2026.
         </li>
         <li>
           <strong>AXES reference tooling (Magentix AI).</strong> An
@@ -1138,16 +1213,15 @@ cfacbfe211cf3be67a1d64a6499a2af0ae475e2c0965c2a42f969d243df2b6cd
           </front>
         </reference>
 
-        <reference anchor="CTEF" target="https://github.com/a2aproject/A2A/discussions/1734">
+        <reference anchor="CTEF" target="https://github.com/kenneives/agent-graph-toolkit">
           <front>
-            <title>Composable Trust Evidence Format</title>
+            <title>Composable Trust Evaluation Framework (CTEF)</title>
             <author initials="K." surname="kenneives" fullname="kenneives"/>
             <date year="2026"/>
           </front>
-          <refcontent>Also available at &lt;https://github.com/AgentAvow/AgentAvow/tree/main/docs/standards&gt;</refcontent>
         </reference>
 
-        <reference anchor="AgentGraph-EvidenceAnchor" target="https://github.com/AgentAvow/AgentAvow/tree/main/docs/conformance/evidence-anchor-static-analysis-v0">
+        <reference anchor="AgentGraph-EvidenceAnchor" target="https://github.com/agentgraph-co/agentgraph">
           <front>
             <title>evidence-anchor-static-analysis-v0: Static analysis conformance set for action_ref</title>
             <author initials="K." surname="kenneives" fullname="kenneives"/>
@@ -1204,15 +1278,6 @@ cfacbfe211cf3be67a1d64a6499a2af0ae475e2c0965c2a42f969d243df2b6cd
             <date year="2026" month="October" day="22"/>
           </front>
           <seriesInfo name="Internet-Draft" value="draft-ietf-scitt-receipts-ccf-profile-06"/>
-        </reference>
-
-        <reference anchor="I-D.pidlisnyi-aps" target="https://datatracker.ietf.org/doc/html/draft-pidlisnyi-aps-04">
-          <front>
-            <title>Agent Passport System (APS): Verifiable Authority, Lifecycle, Enforcement, and Evidence for AI Agents</title>
-            <author initials="T." surname="Pidlisnyi" fullname="T. Pidlisnyi"/>
-            <date year="2026" month="September" day="28"/>
-          </front>
-          <seriesInfo name="Internet-Draft" value="draft-pidlisnyi-aps-04"/>
         </reference>
 
       </references>
@@ -1317,8 +1382,8 @@ b9f8494a4a5943687d105769556be2963271e37f2216d2afd279e5b260261327
       </ol>
       <t>
         All 4 vectors are byte-verified in the conformance directory
-        at &lt;https://github.com/AgentAvow/AgentAvow/tree/main/docs/conformance/evidence-anchor-static-analysis-v0&gt;.
-        The set was contributed under argentum-core PR #21
+        at &lt;https://github.com/agentgraph-co/agentgraph&gt;.
+        The set was contributed under AGT PR #21
         (evidence-anchor-static-analysis-v0, merged 2026-06-24).
       </t>
     </section>
@@ -1351,7 +1416,7 @@ b9f8494a4a5943687d105769556be2963271e37f2216d2afd279e5b260261327
             <td>counterparty-ref-v1, production</td>
           </tr>
           <tr>
-            <td>Tanilo/AgentTrust (TKCollective)</td>
+            <td>AgentOracle/AgentTrust (TKCollective)</td>
             <td>issuer DID</td>
             <td>oracle action type</td>
             <td>Two issuers, cross-issuer property</td>
@@ -1372,5 +1437,45 @@ b9f8494a4a5943687d105769556be2963271e37f2216d2afd279e5b260261327
       </table>
     </section>
 
+
+    <section anchor="changes" numbered="false" toc="default">
+      <name>Appendix C. Changes since draft-etcheverry-action-ref-04</name>
+      <t>
+        This appendix is to be removed before publication as an RFC.
+      </t>
+      <ul spacing="normal">
+        <li>New <xref target="algorithm-fields"/>: hash_algo and
+            preimage_format are not committed by action_ref; a verifier selects
+            the derivation from the action_ref string, does not report a
+            receipt as verified when those fields name another hash function
+            or serialization, and does not recompute with the declared
+            values.</li>
+        <li><xref target="envelope-required"/>: the hash_algo description no
+            longer says that a switch of hash function is handled by that
+            field. A different hash function is a new derivation with its own
+            marker in the hash string.</li>
+        <li><xref target="replay"/>: corrected the description of
+            signing-trust-ref-v1. It commits to action_ref and the signer; -04
+            described it as a signature over the full receipt envelope, which
+            it is not. The closing paragraph no longer says that the two fields
+            give complete replay resistance: they narrow a replay to the same
+            authorization decision and the same signer, and the other envelope
+            fields need a signature or hash over the envelope, which this
+            document does not define.</li>
+        <li>New <xref target="post-quantum"/>, stating what this document
+            depends on (SHA-256 second-preimage and collision resistance) and
+            what it does not cover. It adds no requirement. Its bullet on
+            anchored values applies to the on-chain anchor of
+            <xref target="on-chain-anchor"/>; a SCITT receipt substituted under
+            <xref target="interoperability"/> is a signed inclusion proof and
+            falls under the bullet on what this document does not cover.</li>
+        <li><xref target="envelope-required"/>: the preimage_format
+            description says the field names the serialization for a reader
+            and does not select it.</li>
+        <li>No change to the derivation, the preimage fields, the test vectors
+            or Implementation Status. No test vector exercises
+            <xref target="algorithm-fields"/> in this revision.</li>
+      </ul>
+    </section>
   </back>
 </rfc>

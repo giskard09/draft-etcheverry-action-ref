@@ -1241,11 +1241,11 @@ li > p:last-of-type:only-child {
 <thead><tr>
 <td class="left">Internet-Draft</td>
 <td class="center">Action Reference</td>
-<td class="right">October 2026</td>
+<td class="right">December 2026</td>
 </tr></thead>
 <tfoot><tr>
 <td class="left">Etcheverry &amp; Ives</td>
-<td class="center">Expires 26 April 2027</td>
+<td class="center">Expires 11 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1258,12 +1258,12 @@ li > p:last-of-type:only-child {
 <dd class="internet-draft">draft-etcheverry-action-ref-05</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-10-23" class="published">23 October 2026</time>
+<time datetime="2026-12-08" class="published">8 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Informational</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-04-26">26 April 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-11">11 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1320,7 +1320,7 @@ li > p:last-of-type:only-child {
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 26 April 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 11 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1432,6 +1432,12 @@ li > p:last-of-type:only-child {
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.4">
                 <p id="section-toc.1-1.9.2.4.1"><a href="#section-9.4" class="auto internal xref">9.4</a>.  <a href="#name-operator-independence-guara" class="internal xref">Operator-Independence Guarantee</a></p>
 </li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.5">
+                <p id="section-toc.1-1.9.2.5.1"><a href="#section-9.5" class="auto internal xref">9.5</a>.  <a href="#name-algorithm-fields-are-not-co" class="internal xref">Algorithm Fields Are Not Committed</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.6">
+                <p id="section-toc.1-1.9.2.6.1"><a href="#section-9.6" class="auto internal xref">9.6</a>.  <a href="#name-post-quantum-considerations" class="internal xref">Post-Quantum Considerations</a></p>
+</li>
             </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10">
@@ -1483,7 +1489,10 @@ li > p:last-of-type:only-child {
             <p id="section-toc.1-1.16.1"><a href="#appendix-C" class="auto internal xref"></a><a href="#name-appendix-b-field-mapping-fo" class="internal xref">Appendix B. Field Mapping for Existing Systems</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17">
-            <p id="section-toc.1-1.17.1"><a href="#appendix-D" class="auto internal xref"></a><a href="#name-authors-addresses" class="internal xref">Authors' Addresses</a></p>
+            <p id="section-toc.1-1.17.1"><a href="#appendix-D" class="auto internal xref"></a><a href="#name-appendix-c-changes-since-dr" class="internal xref">Appendix C. Changes since draft-etcheverry-action-ref-04</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.18">
+            <p id="section-toc.1-1.18.1"><a href="#appendix-E" class="auto internal xref"></a><a href="#name-authors-addresses" class="internal xref">Authors' Addresses</a></p>
 </li>
         </ul>
 </nav>
@@ -1515,21 +1524,20 @@ li > p:last-of-type:only-child {
         procedural — it follows from the derivation algorithm, not from
         operator policy.<a href="#section-1-3" class="pilcrow">¶</a></p>
 <p id="section-1-4">
-        An automated static analysis
-        <span>[<a href="#AgentGraph-EvidenceAnchor" class="cite xref">AgentGraph-EvidenceAnchor</a>]</span> found that, as of
-        2026-10-21, 5,122 of 13,614 MCP servers (37.6%) carry a high or
-        critical finding — hardcoded secrets, unsafe exec/eval, missing
-        authentication, or known-vulnerable dependencies — detectable by
-        static analysis alone, and 514 (3.8%) carry a critical one.
+        An automated static analysis of 35,689 agent-ecosystem endpoints
+        <span>[<a href="#AgentGraph-EvidenceAnchor" class="cite xref">AgentGraph-EvidenceAnchor</a>]</span> found that 636 of 7,029
+        MCP servers (~9%) carry a high or critical finding — hardcoded secrets,
+        unsafe exec/eval, missing authentication, or known-vulnerable
+        dependencies — detectable by static analysis alone.
         This motivates an independently-verifiable evidence anchor for scan
         results, so a relying party can confirm a verdict without trusting
         the scanner operator.<a href="#section-1-4" class="pilcrow">¶</a></p>
 <aside id="section-1-5">
         <p id="section-1-5.1">
           This figure covers static analysis only; it does not cover runtime
-          or behavioral risk. Methodology: AgentAvow public scan catalog,
-          static analysis only, snapshot 2026-10-21 (OWASP MCP Top 10 #65;
-          recomputable via the public flagged-stat endpoint).<a href="#section-1-5.1" class="pilcrow">¶</a></p>
+          or behavioral risk. Methodology: AgentGraph EvidenceAnchor static
+          analysis conformance set, June 2026
+          <span>[<a href="#AgentGraph-EvidenceAnchor" class="cite xref">AgentGraph-EvidenceAnchor</a>]</span>.<a href="#section-1-5.1" class="pilcrow">¶</a></p>
 </aside>
 <p id="section-1-6">
         This document covers:<a href="#section-1-6" class="pilcrow">¶</a></p>
@@ -1817,13 +1825,14 @@ SHA-256:
           <dd class="break"></dd>
 <dt id="section-4.1-3.3">hash_algo:</dt>
           <dd style="margin-left: 1.5em" id="section-4.1-3.4">
-            Makes receipts self-describing. If a future implementation switches
-            hash functions, receipts issued before the change remain replayable.<a href="#section-4.1-3.4" class="pilcrow">¶</a>
+            Makes receipts self-describing for a reader. It does not select
+            the derivation; see <a href="#algorithm-fields" class="auto internal xref">Section 9.5</a>.<a href="#section-4.1-3.4" class="pilcrow">¶</a>
 </dd>
           <dd class="break"></dd>
 <dt id="section-4.1-3.5">preimage_format:</dt>
           <dd style="margin-left: 1.5em" id="section-4.1-3.6">
-            Unambiguously identifies the serialization. Any verifier can
+            Names the serialization for a reader; it does not select it (see
+            <a href="#algorithm-fields" class="auto internal xref">Section 9.5</a>). Any verifier can
             recompute action_ref from the preimage fields using RFC 8785 without
             trusting the emitter.<a href="#section-4.1-3.6" class="pilcrow">¶</a>
 </dd>
@@ -2107,7 +2116,7 @@ authorization_ref = SHA-256(JCS({
             counterparty-ref-v1, 3 vectors, 2 implementations byte-identical,
             production service.<a href="#section-7-6.1" class="pilcrow">¶</a>
 </li>
-        <li class="normal" id="section-7-6.2">examples/conformance/agentoracle-v1/ — TKCollective (Tanilo +
+        <li class="normal" id="section-7-6.2">examples/conformance/agentoracle-v1/ — TKCollective (AgentOracle +
             AgentTrust), 10 vectors, cross-issuer property verified.<a href="#section-7-6.2" class="pilcrow">¶</a>
 </li>
         <li class="normal" id="section-7-6.3">examples/conformance/presidio-x402/ — vstantch/presidio-group.eu,
@@ -2210,21 +2219,24 @@ authorization_ref = SHA-256(JCS({
           cross-system correlation without operator trust. The implication is that
           action_ref alone does not prevent replay.<a href="#section-9.1-1" class="pilcrow">¶</a></p>
 <p id="section-9.1-2">
-          Replay protection requires the receipt to carry:<a href="#section-9.1-2" class="pilcrow">¶</a></p>
+          Replay detection uses two fields of the receipt:<a href="#section-9.1-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-9.1-3.1">authorization_ref (Section 5.2): binds the identifier to a specific
               authorization decision. A replayed action_ref with a different
               authorization decision will fail check 4.<a href="#section-9.1-3.1" class="pilcrow">¶</a>
 </li>
-          <li class="normal" id="section-9.1-3.2">signing-trust-ref-v1: an operator-independent signature over the
-              full receipt envelope. An attacker cannot substitute a different
-              receipt without invalidating the signature.<a href="#section-9.1-3.2" class="pilcrow">¶</a>
+          <li class="normal" id="section-9.1-3.2">signing-trust-ref-v1: a record of who signed a given action_ref.
+              It commits to action_ref and the signer, not to the other fields
+              of the receipt envelope (see <a href="#algorithm-fields" class="auto internal xref">Section 9.5</a>).<a href="#section-9.1-3.2" class="pilcrow">¶</a>
 </li>
         </ul>
 <p id="section-9.1-4">
-          A verifier that checks action_ref alone (without authorization_ref and
-          signature) cannot detect replay. This specification requires both fields
-          for complete replay resistance.<a href="#section-9.1-4" class="pilcrow">¶</a></p>
+          A verifier that checks action_ref alone cannot detect replay.
+          authorization_ref and signing-trust-ref-v1 narrow a replay to the
+          same authorization decision and the same signer; they do not cover
+          the other fields of the receipt envelope. Protecting those fields
+          requires a signature or hash over the envelope, which this document
+          does not define.<a href="#section-9.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="scope-injection">
@@ -2293,6 +2305,93 @@ authorization_ref = SHA-256(JCS({
           section is established, not about what is hashed.<a href="#section-9.4-4" class="pilcrow">¶</a></p>
 </section>
 </div>
+<div id="algorithm-fields">
+<section id="section-9.5">
+        <h3 id="name-algorithm-fields-are-not-co">
+<a href="#section-9.5" class="section-number selfRef">9.5. </a><a href="#name-algorithm-fields-are-not-co" class="section-name selfRef">Algorithm Fields Are Not Committed</a>
+        </h3>
+<p id="section-9.5-1">
+          The hash_algo and preimage_format fields of the receipt envelope
+          (<a href="#envelope-required" class="auto internal xref">Section 4.1</a>) are not part of the preimage,
+          so action_ref does not commit to them, and this document defines no
+          signature over the envelope that would: anyone handling the receipt
+          can change them without changing the digest. A signature or envelope
+          hash defined by another layer can cover them; signing-trust-ref-v1,
+          as specified, commits to action_ref and the signer, not to these
+          fields.<a href="#section-9.5-1" class="pilcrow">¶</a></p>
+<p id="section-9.5-2">
+          A verifier therefore MUST NOT choose a hash function or a
+          serialization from these fields. It selects the derivation from the
+          action_ref string itself. This document defines one derivation: a
+          64-character lowercase hexadecimal string, SHA-256 over JCS
+          (<a href="#hash" class="auto internal xref">Section 3.3</a>). If hash_algo is present and is not
+          "sha256", or preimage_format is present and does not name RFC 8785
+          JCS ("jcs-rfc8785" and "jcs-rfc8785-v1" both do), the verifier MUST
+          NOT report the receipt as verified. It also MUST NOT recompute with
+          the declared values instead.<a href="#section-9.5-2" class="pilcrow">¶</a></p>
+<p id="section-9.5-3">
+          A different hash function or serialization is a new derivation with
+          its own marker in the hash string, never a new value of hash_algo
+          alone. Revision -04 described hash_algo as the means of switching
+          hash functions; that is withdrawn, because an uncommitted algorithm
+          field lets a third party pick a weaker check.<a href="#section-9.5-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="post-quantum">
+<section id="section-9.6">
+        <h3 id="name-post-quantum-considerations">
+<a href="#section-9.6" class="section-number selfRef">9.6. </a><a href="#name-post-quantum-considerations" class="section-name selfRef">Post-Quantum Considerations</a>
+        </h3>
+<p id="section-9.6-1">
+          This section states what this document depends on; it adds no new
+          requirement on implementations.<a href="#section-9.6-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-9.6-2.1">
+            <strong>The identifier depends only on SHA-256.</strong>
+            action_ref is a SHA-256 digest of a JCS serialization. It has no
+            signature, so breaking elliptic-curve or RSA signatures does not
+            by itself let anyone produce a different preimage for an existing
+            action_ref. Generic quantum search reduces the cost of a
+            second-preimage search on SHA-256 from about 2^256 to about 2^128
+            quantum evaluations of SHA-256; this document does not claim a
+            margin beyond that. Collision resistance is also assumed, for the
+            party that computed the value; this document does not claim a
+            quantum margin for collisions.<a href="#section-9.6-2.1" class="pilcrow">¶</a>
+</li>
+          <li class="normal" id="section-9.6-2.2">
+            <strong>What this document does not cover.</strong> Signatures over
+            receipts or envelopes, the record of who signed them
+            (signing-trust-ref-v1), and the security of a ledger an action_ref
+            is anchored on are outside this document. A post-quantum migration
+            of those layers is theirs to declare. This document does not make
+            a signed receipt post-quantum.<a href="#section-9.6-2.2" class="pilcrow">¶</a>
+</li>
+          <li class="normal" id="section-9.6-2.3">
+            <strong>Changing the hash function.</strong> If SHA-256 has to be
+            replaced, the replacement is a new derivation with its own marker
+            in the hash string; existing values stay verifiable under their own
+            derivation. See <a href="#algorithm-fields" class="auto internal xref">Section 9.5</a> for why hash_algo
+            cannot carry that change.<a href="#section-9.6-2.3" class="pilcrow">¶</a>
+</li>
+          <li class="normal" id="section-9.6-2.4">
+            <strong>Anchored values and later signature breaks.</strong> An
+            action_ref anchored by digest (<a href="#on-chain-anchor" class="auto internal xref">Section 10.1</a>) is
+            evidence that its preimage was committed by the time of the anchor.
+            That evidence does not depend on any signature over the receipt, so
+            it is not undone if such signatures later become forgeable. It does
+            not by itself show who anchored it. It does depend on the ledger's
+            history up to the anchor not being rewritten, and, like any anchor
+            of a value computable in advance, it proves commitment by that
+            time, not that the action happened. This applies to the on-chain
+            anchor of <a href="#on-chain-anchor" class="auto internal xref">Section 10.1</a>. A SCITT receipt
+            substituted under <a href="#interoperability" class="auto internal xref">Section 10</a> is a signed
+            inclusion proof <span>[<a href="#RFC9942" class="cite xref">RFC9942</a>]</span>; its evidence depends on
+            the Transparency Service's signature and falls under "What this
+            document does not cover" above.<a href="#section-9.6-2.4" class="pilcrow">¶</a>
+</li>
+        </ul>
+</section>
+</div>
 </section>
 </div>
 <div id="interoperability">
@@ -2321,15 +2420,6 @@ authorization_ref = SHA-256(JCS({
         MAY substitute a SCITT receipt for the on-chain anchor without
         changing the action_ref derivation algorithm or the receipt
         envelope structure defined in this document.<a href="#section-10-1" class="pilcrow">¶</a></p>
-<p id="section-10-2">
-        <span>[<a href="#I-D.pidlisnyi-aps" class="cite xref">I-D.pidlisnyi-aps</a>]</span>, Section 5.2, defines an external
-        action reference ("action-ref-v1-jcs-sha256") over the same four
-        fields and the same SHA-256 over RFC 8785 construction as
-        action_ref, used to correlate APS-governed actions with records
-        from outside an APS deployment. APS identifies its own governed
-        actions with a different, wider reference (its Section 5.1), and
-        its external form is not used to identify APS decisions or
-        receipts.<a href="#section-10-2" class="pilcrow">¶</a></p>
 <div id="on-chain-anchor">
 <section id="section-10.1">
         <h3 id="name-on-chain-anchoring-informat">
@@ -2519,25 +2609,22 @@ cfacbfe211cf3be67a1d64a6499a2af0ae475e2c0965c2a42f969d243df2b6cd
           (2026-10-03). This covers that helper only.<a href="#section-11-3.4" class="pilcrow">¶</a>
 </li>
         <li class="normal" id="section-11-3.5">
-          <strong>AgentAvow (formerly AgentGraph; Kenne Ives).</strong> An
-          independent author-set of seven vectors, reproduced with the
-          rfc8785 Python library and Node built-ins, including Vector 1 of
-          <a href="#test-vectors" class="auto internal xref">Appendix "Appendix A. Test Vectors"</a>, together with a JCS
-          comparison-semantics author-set produced with the rfc8785
-          reference library (canonicalisation identifier jcs-rfc8785-v1),
-          independent of the trail set in this repository.<a href="#section-11-3.5" class="pilcrow">¶</a>
+          <strong>AgentGraph (agentgraph-co).</strong> An independent
+          author-set of seven vectors, reproduced with the rfc8785 Python
+          library and Node built-ins, including Vector 1 of
+          <a href="#test-vectors" class="auto internal xref">Appendix "Appendix A. Test Vectors"</a>.<a href="#section-11-3.5" class="pilcrow">¶</a>
 </li>
         <li class="normal" id="section-11-3.6">
-          <strong>SafeAgent (azender1).</strong> Listed in argentum-core
-          PROVIDERS.md as a Verified Provider, with a merged conformance
-          set and production trails since June 2026.<a href="#section-11-3.6" class="pilcrow">¶</a>
+          <strong>AgentAvow (Kenne Ives).</strong> A JCS comparison-semantics
+          author-set produced with the rfc8785 reference library
+          (canonicalisation identifier jcs-rfc8785-v1), independent of the
+          trail set in this repository.<a href="#section-11-3.6" class="pilcrow">¶</a>
 </li>
         <li class="normal" id="section-11-3.7">
-          <strong>Tanilo with AgentTrust (TKCollective).</strong> Listed in
-          argentum-core PROVIDERS.md as a Declared Provider, with a merged
-          conformance set (self-certified by TKCollective; see
-          <span><a href="https://tanilo.io/trust">https://tanilo.io/trust</a></span> for disclosure of the
-          verification limits on some historical receipts).<a href="#section-11-3.7" class="pilcrow">¶</a>
+          <strong>SafeAgent (azender1) and AgentOracle with AgentTrust
+          (TKCollective).</strong> Listed in argentum-core PROVIDERS.md as a
+          Verified Provider and a Declared Provider respectively, with
+          merged conformance sets and production trails since June 2026.<a href="#section-11-3.7" class="pilcrow">¶</a>
 </li>
         <li class="normal" id="section-11-3.8">
           <strong>AXES reference tooling (Magentix AI).</strong> An
@@ -2602,11 +2689,11 @@ cfacbfe211cf3be67a1d64a6499a2af0ae475e2c0965c2a42f969d243df2b6cd
 <dd class="break"></dd>
 <dt id="CTEF">[CTEF]</dt>
         <dd>
-<span class="refAuthor">kenneives, K.</span>, <span class="refTitle">"Composable Trust Evidence Format"</span>, <span class="refContent">Also available at &lt;https://github.com/AgentAvow/AgentAvow/tree/main/docs/standards&gt;</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://github.com/a2aproject/A2A/discussions/1734">https://github.com/a2aproject/A2A/discussions/1734</a>&gt;</span>. </dd>
+<span class="refAuthor">kenneives, K.</span>, <span class="refTitle">"Composable Trust Evaluation Framework (CTEF)"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://github.com/kenneives/agent-graph-toolkit">https://github.com/kenneives/agent-graph-toolkit</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="AgentGraph-EvidenceAnchor">[AgentGraph-EvidenceAnchor]</dt>
         <dd>
-<span class="refAuthor">kenneives, K.</span>, <span class="refTitle">"evidence-anchor-static-analysis-v0: Static analysis conformance set for action_ref"</span>, <time datetime="2026-06" class="refDate">June 2026</time>, <span>&lt;<a href="https://github.com/AgentAvow/AgentAvow/tree/main/docs/conformance/evidence-anchor-static-analysis-v0">https://github.com/AgentAvow/AgentAvow/tree/main/docs/conformance/evidence-anchor-static-analysis-v0</a>&gt;</span>. </dd>
+<span class="refAuthor">kenneives, K.</span>, <span class="refTitle">"evidence-anchor-static-analysis-v0: Static analysis conformance set for action_ref"</span>, <time datetime="2026-06" class="refDate">June 2026</time>, <span>&lt;<a href="https://github.com/agentgraph-co/agentgraph">https://github.com/agentgraph-co/agentgraph</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC9943">[RFC9943]</dt>
         <dd>
@@ -2621,12 +2708,8 @@ cfacbfe211cf3be67a1d64a6499a2af0ae475e2c0965c2a42f969d243df2b6cd
 <span class="refAuthor">Sheffer, Y.</span> and <span class="refAuthor">A. Farrel</span>, <span class="refTitle">"Improving Awareness of Running Code: The Implementation Status Section"</span>, <span class="seriesInfo">BCP 205</span>, <span class="seriesInfo">RFC 7942</span>, <span class="seriesInfo">DOI 10.17487/RFC7942</span>, <time datetime="2016-07" class="refDate">July 2016</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc7942">https://www.rfc-editor.org/info/rfc7942</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="I-D.ietf-scitt-receipts-ccf-profile">[I-D.ietf-scitt-receipts-ccf-profile]</dt>
-        <dd>
-<span class="refAuthor">Birkholz, H.</span>, <span class="refAuthor">Delignat-Lavaud, A.</span>, <span class="refAuthor">Fournet, C.</span>, and <span class="refAuthor">A. Chamayou</span>, <span class="refTitle">"CCF Profile for COSE Receipts"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-scitt-receipts-ccf-profile-06</span>, <time datetime="2026-10-22" class="refDate">22 October 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/draft-ietf-scitt-receipts-ccf-profile/">https://datatracker.ietf.org/doc/draft-ietf-scitt-receipts-ccf-profile/</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="I-D.pidlisnyi-aps">[I-D.pidlisnyi-aps]</dt>
       <dd>
-<span class="refAuthor">Pidlisnyi, T.</span>, <span class="refTitle">"Agent Passport System (APS): Verifiable Authority, Lifecycle, Enforcement, and Evidence for AI Agents"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-pidlisnyi-aps-04</span>, <time datetime="2026-09-28" class="refDate">28 September 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-pidlisnyi-aps-04">https://datatracker.ietf.org/doc/html/draft-pidlisnyi-aps-04</a>&gt;</span>. </dd>
+<span class="refAuthor">Birkholz, H.</span>, <span class="refAuthor">Delignat-Lavaud, A.</span>, <span class="refAuthor">Fournet, C.</span>, and <span class="refAuthor">A. Chamayou</span>, <span class="refTitle">"CCF Profile for COSE Receipts"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-scitt-receipts-ccf-profile-06</span>, <time datetime="2026-10-22" class="refDate">22 October 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/draft-ietf-scitt-receipts-ccf-profile/">https://datatracker.ietf.org/doc/draft-ietf-scitt-receipts-ccf-profile/</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 </dl>
 </section>
@@ -2748,8 +2831,8 @@ b9f8494a4a5943687d105769556be2963271e37f2216d2afd279e5b260261327
       </ol>
 <p id="appendix-B-4">
         All 4 vectors are byte-verified in the conformance directory
-        at &lt;https://github.com/AgentAvow/AgentAvow/tree/main/docs/conformance/evidence-anchor-static-analysis-v0&gt;.
-        The set was contributed under argentum-core PR #21
+        at &lt;https://github.com/agentgraph-co/agentgraph&gt;.
+        The set was contributed under AGT PR #21
         (evidence-anchor-static-analysis-v0, merged 2026-06-24).<a href="#appendix-B-4" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -2784,7 +2867,7 @@ b9f8494a4a5943687d105769556be2963271e37f2216d2afd279e5b260261327
             <td class="text-left" rowspan="1" colspan="1">counterparty-ref-v1, production</td>
           </tr>
           <tr>
-            <td class="text-left" rowspan="1" colspan="1">Tanilo/AgentTrust (TKCollective)</td>
+            <td class="text-left" rowspan="1" colspan="1">AgentOracle/AgentTrust (TKCollective)</td>
             <td class="text-left" rowspan="1" colspan="1">issuer DID</td>
             <td class="text-left" rowspan="1" colspan="1">oracle action type</td>
             <td class="text-left" rowspan="1" colspan="1">Two issuers, cross-issuer property</td>
@@ -2805,8 +2888,59 @@ b9f8494a4a5943687d105769556be2963271e37f2216d2afd279e5b260261327
       </table>
 </section>
 </div>
-<div id="authors-addresses">
+<div id="changes">
 <section id="appendix-D">
+      <h2 id="name-appendix-c-changes-since-dr">
+<a href="#name-appendix-c-changes-since-dr" class="section-name selfRef">Appendix C. Changes since draft-etcheverry-action-ref-04</a>
+      </h2>
+<p id="appendix-D-1">
+        This appendix is to be removed before publication as an RFC.<a href="#appendix-D-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="appendix-D-2.1">New <a href="#algorithm-fields" class="auto internal xref">Section 9.5</a>: hash_algo and
+            preimage_format are not committed by action_ref; a verifier selects
+            the derivation from the action_ref string, does not report a
+            receipt as verified when those fields name another hash function
+            or serialization, and does not recompute with the declared
+            values.<a href="#appendix-D-2.1" class="pilcrow">¶</a>
+</li>
+        <li class="normal" id="appendix-D-2.2">
+          <a href="#envelope-required" class="auto internal xref">Section 4.1</a>: the hash_algo description no
+            longer says that a switch of hash function is handled by that
+            field. A different hash function is a new derivation with its own
+            marker in the hash string.<a href="#appendix-D-2.2" class="pilcrow">¶</a>
+</li>
+        <li class="normal" id="appendix-D-2.3">
+          <a href="#replay" class="auto internal xref">Section 9.1</a>: corrected the description of
+            signing-trust-ref-v1. It commits to action_ref and the signer; -04
+            described it as a signature over the full receipt envelope, which
+            it is not. The closing paragraph no longer says that the two fields
+            give complete replay resistance: they narrow a replay to the same
+            authorization decision and the same signer, and the other envelope
+            fields need a signature or hash over the envelope, which this
+            document does not define.<a href="#appendix-D-2.3" class="pilcrow">¶</a>
+</li>
+        <li class="normal" id="appendix-D-2.4">New <a href="#post-quantum" class="auto internal xref">Section 9.6</a>, stating what this document
+            depends on (SHA-256 second-preimage and collision resistance) and
+            what it does not cover. It adds no requirement. Its bullet on
+            anchored values applies to the on-chain anchor of
+            <a href="#on-chain-anchor" class="auto internal xref">Section 10.1</a>; a SCITT receipt substituted under
+            <a href="#interoperability" class="auto internal xref">Section 10</a> is a signed inclusion proof and
+            falls under the bullet on what this document does not cover.<a href="#appendix-D-2.4" class="pilcrow">¶</a>
+</li>
+        <li class="normal" id="appendix-D-2.5">
+          <a href="#envelope-required" class="auto internal xref">Section 4.1</a>: the preimage_format
+            description says the field names the serialization for a reader
+            and does not select it.<a href="#appendix-D-2.5" class="pilcrow">¶</a>
+</li>
+        <li class="normal" id="appendix-D-2.6">No change to the derivation, the preimage fields, the test vectors
+            or Implementation Status. No test vector exercises
+            <a href="#algorithm-fields" class="auto internal xref">Section 9.5</a> in this revision.<a href="#appendix-D-2.6" class="pilcrow">¶</a>
+</li>
+      </ul>
+</section>
+</div>
+<div id="authors-addresses">
+<section id="appendix-E">
       <h2 id="name-authors-addresses">
 <a href="#name-authors-addresses" class="section-name selfRef">Authors' Addresses</a>
       </h2>
